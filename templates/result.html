@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prediction Result</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap" rel="stylesheet">
+  
+  <!-- External CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  
+  <!-- Chart.js -->
+   <script src="{{ url_for('static', filename='main.js') }}"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Chart.js plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+</head>
+<body>
+
+<!-- Header Section -->
+<header>
+  <div class="logo">🐅 Tiger Species Predictor 🐅</div>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/history">History</a>
+  </nav>
+</header>
+
+<!-- Result Section -->
+<section class="section result-section">
+  <div class="container">
+    <h1 class="title">Prediction Result</h1>
+
+    {% if not is_confident %}
+    <div style="background:#ffe6e6;color:#b30000;border:1px solid #ff9999;padding:12px;border-radius:8px;margin-bottom:16px;">
+      <strong>Cannot predict:</strong> {{ message }}
+    </div>
+    {% endif %}
+
+    <div class="result-box">
+      <div class="result-image">
+        <img src="{{ img_path }}" alt="Uploaded Image">
+      </div>
+      <div class="result-info">
+        <p><strong>Prediction:</strong> {{ prediction }}</p>
+        <p><strong>Confidence:</strong> {{ confidence }}%</p>
+        <a href="/" class="gold-btn">Try Another</a>
+      </div>
+    </div>
+
+    <!-- Confidence Chart -->
+    <div id="confData" data-isconf="{{ is_confident }}" style="margin-top:24px;background:#fff;border-radius:12px;padding:16px;border:1px solid #eee;">
+      <h3 style="margin-top:0;">Class Confidence</h3>
+      <canvas id="confChart" height="220"></canvas>
+    </div>
+
+    <!-- Performance Metrics Chart -->
+    <div style="margin-top:24px;background:#fff;border-radius:12px;padding:16px;border:1px solid #eee;">
+      <h3 style="margin-top:0;">Performance Metrics</h3>
+      <canvas id="metricsChart" height="140"></canvas>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Data from server
+  const labels = {{ labels | tojson }};
+  const probs = {{ probs | tojson }}; // already in percent (reduced by 5% server-side)
+  const metrics = {{ metrics | tojson }};
+
+  // Conditionally register plugins (avoid ReferenceErrors if CDN blocked)
+  try { if (window.ChartDataLabels) { Chart.register(window.ChartDataLabels); } } catch (e) {}
+  try { if (window['chartjs-plugin-annotation']) { Chart.register(window['chartjs-plugin-annotation']); } } catch (e) {}
+
+  // Main chart colors (sky-blue and soft red)
+  const bgColors = ['rgba(135, 206, 235, 0.7)', 'rgba(255, 99, 132, 0.6)'];
+  const borderColors = ['rgba(135, 206, 235, 1)', 'rgba(255, 99, 132, 1)'];
+
+  // Confidence chart
+  const ctx = document.getElementById('confChart').getContext('2d');
+  const confConfig = {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Confidence (%)',
+        data: probs,
+        backgroundColor: bgColors,
+        borderColor: borderColors,
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { enabled: true },
+        title: {
+          display: true,
+          text: `Tiger Species Classification Results\nImage: {{ filename or '' }}`
+        },
+        // Value labels on top of bars (if plugin loaded)
+        datalabels: {
+          anchor: 'end',
+          align: 'end',
+          color: '#000',
+          font: { weight: 'bold' },
+          formatter: (v) => `${Number(v).toFixed(2)}%`
+        },
+        // Dashed 50% reference line (if plugin loaded)
+        annotation: {
+          annotations: {
+            thresholdLine: {
+              type: 'line',
+              yMin: 50,
+              yMax: 50,
+              borderColor: 'rgba(255, 99, 132, 0.9)',
+              borderDash: [6, 6],
+              borderWidth: 2,
+              label: {
+                enabled: true,
+                content: '50% threshold',
+                position: 'end',
+                backgroundColor: 'rgba(255,255,255,0.8)',
+                color: '#000'
+              }
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+          title: { display: true, text: 'Confidence (%)' },
+          grid: { color: '#eee' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  };
+  const confChart = new Chart(ctx, confConfig);
+
+  // Metrics chart
+  const mtx = document.getElementById('metricsChart').getContext('2d');
+  const metricsLabels = ['Precision', 'F1 Score', 'Confidence Gap'];
+  const metricsData = [metrics.precision, metrics.f1_score, metrics.confidence_gap];
+  const metricsConfig = {
+    type: 'bar',
+    data: {
+      labels: metricsLabels,
+      datasets: [{
+        label: 'Score (%)',
+        data: metricsData,
+        backgroundColor: ['rgba(144, 238, 144, 0.7)', 'rgba(255, 178, 102, 0.7)', 'rgba(216, 191, 216, 0.7)'],
+        borderColor: ['rgba(144, 238, 144, 1)', 'rgba(255, 178, 102, 1)', 'rgba(216, 191, 216, 1)'],
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { enabled: true },
+        title: { display: true, text: 'Performance Metrics' },
+        datalabels: {
+          anchor: 'end', align: 'end', color: '#000', font: { weight: 'bold' },
+          formatter: (v) => `${Number(v).toFixed(1)}%`
+        }
+      },
+      scales: {
+        y: { beginAtZero: true, max: 100, title: { display: true, text: 'Score (%)' }, grid: { color: '#eee' } },
+        x: { grid: { display: false } }
+      }
+    }
+  };
+  const metricsChart = new Chart(mtx, metricsConfig);
+</script>
+
+</body>
+</html>

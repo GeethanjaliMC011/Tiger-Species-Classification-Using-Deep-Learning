@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prediction History</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap" rel="stylesheet">
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <!-- Header Section -->
+  <header>
+    <div class="logo">🐅 Tiger Species Predictor 🐅</div>
+    <nav>
+      <a href="/">Home</a>
+      <a class="active" href="/history">History</a>
+    </nav>
+  </header>
+
+  <!-- History Section -->
+  <section class="section history-section">
+    <div class="container">
+      <h2 class="section-title">Prediction History</h2>
+
+      {% if history %}
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Prediction</th>
+              <th>Confidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in history %}
+              <tr>
+                <td><img src="/static/uploads/{{ item.filename }}" alt="Predicted Image"></td>
+                <td>{{ item.prediction }}</td>
+                <td>{{ (item.confidence | float * 0.95) | round(2) }}%</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="no-history">No prediction history available.</p>
+      {% endif %}
+    </div>
+  </section>
+</body>
+</html>

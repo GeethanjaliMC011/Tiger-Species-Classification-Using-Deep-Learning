@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐅 Tiger Species Predictor 🐅</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap" rel="stylesheet">
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <!-- Header Section -->
+  <header>
+    <div class="logo">🐅 Tiger Species Predictor 🐅</div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#about">About Tiger</a>
+      <a href="#facts">Facts</a>
+      <a href="/history">History</a>
+    </nav>
+  </header>
+<!-- Home Section -->
+<section id="home" class="section">
+  <div class="container">
+    <h1 class="title">Classify the Tiger Species</h1>
+    <form action="/predict" method="POST" enctype="multipart/form-data" class="upload-form">
+      <input type="file" name="file" accept="image/*" required />
+      <button type="submit">Predict</button>
+    </form>
+  </div>
+</section>
+<!-- About Tiger Section -->
+<section id="about" class="section about-tiger">
+    <h2 class="section-title">About Tigers</h2>
+  <div class="about-block">
+    <div class="about-img">
+      <img src="/static/images/amur_tiger.jpg" alt="Amur Tiger">
+    </div>
+    <div class="about-text">
+      <h2>Amur Tiger</h2>
+      <p>
+        The Amur tiger, also known as the Siberian tiger, is native to the Russian Far East. Known for its thick fur and large body, it has adapted to survive in extremely cold climates. They are the largest among all tiger species.
+      </p>
+    </div>
+  </div>
+
+  <div class="about-block reverse">
+    <div class="about-text">
+      <h2>Bengal Tiger</h2>
+      <p>
+        The Bengal tiger is primarily found in India and Bangladesh. It is the most numerous tiger subspecies and is known for its powerful build and distinct orange coat with black stripes. These tigers prefer tropical forests and grasslands.
+      </p>
+    </div>
+    <div class="about-img">
+      <img src="/static/images/bengal_tiger.jpg" alt="Bengal Tiger">
+    </div>
+  </div>
+</section>
+<!-- Facts Section -->
+<section id="facts" class="section facts-section">
+  <div class="container">
+    <h2 class="section-title">Tiger Facts</h2>
+    <div class="facts-grid">
+  <div class="fact-card">
+    <p>1. Tigers are the largest of the wild cats, with some subspecies like the Siberian tiger reaching impressive sizes.</p>
+  </div>
+  <div class="fact-card">
+    <p>2. Just like human fingerprints, no two tigers have the same stripe pattern.</p>
+  </div>
+  <div class="fact-card">
+    <p>3. Unlike many cats, tigers are strong swimmers and enjoy being in the water.</p>
+  </div>
+  <div class="fact-card">
+    <p>4. Tigers are generally solitary animals, preferring to hunt alone.</p>
+  </div>
+  <div class="fact-card">
+    <p>5. Tigers can roar, and their roars can be heard from up to 3 kilometers away.</p>
+  </div>
+  <div class="fact-card">
+    <p>6. Tigers are currently listed as endangered, with populations threatened by habitat loss and poaching.</p>
+  </div>
+  <div class="fact-card">
+    <p>7. Their striped coat helps them blend into their environment, aiding in hunting.</p>
+  </div>
+  <div class="fact-card">
+    <p>8. In the wild, tigers can live up to 15 years, and in captivity, they can live even longer.</p>
+  </div>
+  <div class="fact-card">
+    <p>9. Tigers use a variety of vocalizations for communication, including roars, growls, and hisses.</p>
+  </div>
+  <div class="fact-card">
+    <p>10. Tigers are skilled ambush predators, using their camouflage and stealth to stalk their prey.</p>
+  </div>
+  <div class="fact-card">
+  <p>11. A tiger’s bite is powerful enough to crush bone and can generate up to 1,000 pounds of force.</p>
+</div>
+<div class="fact-card">
+  <p>12. Tigers mark their territory using scent glands, scratch marks on trees, and urine spray to communicate boundaries.</p>
+</div>
+
+</div>
+
+  </div>
+</section>
+<!-- Footer -->
+<footer>
+  <p>&copy; 2025 Tiger Species Classifier. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
